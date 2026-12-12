@@ -2,10 +2,10 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useSearchParams, useRouter } from 'next/navigation'
-import { Github, Linkedin, Mail, Folder, Download, ArrowRight, Code, Briefcase, Brain, Eye, Bot } from 'lucide-react'
-import { motion } from 'framer-motion'
-import { Navigation } from '../components/Navigation'
+import { ArrowUpRight } from 'lucide-react'
+import { PageShell, PageHeader } from '../components/PageShell'
 import { useLanguage } from '../components/LanguageProvider'
 
 type Project = {
@@ -21,6 +21,17 @@ type Project = {
 }
 
 const allProjects: Project[] = [
+  // PINNED: Aegis (featured)
+  {
+    slug: 'aegis',
+    titleKey: 'proj.aegis.title',
+    shortDescKey: 'proj.aegis.shortDesc',
+    categoryKey: 'proj.aegis.category',
+    image: '/aegis-cover.jpg',
+    company: 'Kinaxis',
+    projectType: 'genai',
+    isPinned: true
+  },
   // PINNED: Personal Portfolio - Always First
   {
     slug: 'portfolio',
@@ -245,242 +256,74 @@ export default function Projects() {
     return 0
   })
 
-  const getCategoryBadgeColor = (projectType: string) => {
-    switch(projectType) {
-      case 'personal':
-        return 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-200'
-      case 'company':
-        return 'bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200'
-      case 'ml':
-        return 'bg-purple-100 dark:bg-purple-900/40 text-purple-800 dark:text-purple-200'
-      case 'mv':
-        return 'bg-teal-100 dark:bg-teal-900/40 text-teal-800 dark:text-teal-200'
-      case 'genai':
-        return 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-200'
-      default:
-        return 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
-    }
-  }
-
-  const getProjectIcon = (projectType: string) => {
-    switch(projectType) {
-      case 'personal':
-        return <Code className="w-5 h-5" />
-      case 'company':
-        return <Briefcase className="w-5 h-5" />
-      case 'ml':
-        return <Brain className="w-5 h-5" />
-      case 'mv':
-        return <Eye className="w-5 h-5" />
-      case 'genai':
-        return <Bot className="w-5 h-5" />
-      default:
-        return <Folder className="w-5 h-5" />
-    }
-  }
+  const filters = [
+    { id: 'all', labelKey: 'projects.allProjects' },
+    { id: 'genai', labelKey: 'projects.genaiAgents' },
+    { id: 'ml', labelKey: 'projects.machineLearning' },
+    { id: 'mv', labelKey: 'projects.machineVision' },
+    { id: 'company', labelKey: 'projects.companyProjects' },
+    { id: 'personal', labelKey: 'projects.academic' },
+  ]
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-gray-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 transition-colors duration-300">
-      {/* Header */}
-      <div className="container mx-auto px-4 py-12">
-        <div className="flex justify-between items-center mb-8">
-          <Link href="/" className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors">
-            <span className="text-lg">{t('projects.backToHome')}</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <Folder className="w-6 h-6 text-blue-500" />
-            <span className="font-semibold text-xl dark:text-white">{t('projectDetail.myProjects')}</span>
+    <PageShell currentPath="/projects">
+      <PageHeader title={t('projects.title')} subtitle={t('projects.subtitle')}>
+        <div className="mt-10" role="group" aria-label={t('ui.filterLabel')}>
+          <div className="segmented">
+            {filters.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => handleFilterChange(f.id)}
+                aria-pressed={projectTypeFilter === f.id}
+                className="segmented-item"
+              >
+                {t(f.labelKey)}
+              </button>
+            ))}
           </div>
         </div>
+      </PageHeader>
 
-        {/* Page Title */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-12"
-        >
-          <h1 className="text-4xl md:text-5xl font-bold mb-4 dark:text-white">{t('projects.title')}</h1>
-          <p className="text-gray-600 dark:text-gray-400 text-lg">{t('projects.subtitle')}</p>
-        </motion.div>
-
-        {/* Filters Section */}
-        <div className="mb-12">
-          <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">{t('projects.filterByType')}</h3>
-          <div className="flex flex-wrap gap-3">
-            <button
-              onClick={() => handleFilterChange('all')}
-              className={`px-6 py-3 rounded-full text-sm font-medium transition-all ${
-                projectTypeFilter === 'all'
-                  ? 'bg-black dark:bg-white text-white dark:text-black shadow-lg'
-                  : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 shadow-sm'
-              }`}
-            >
-              {t('projects.allProjects')}
-            </button>
-            <button
-              onClick={() => handleFilterChange('personal')}
-              className={`px-6 py-3 rounded-full text-sm font-medium transition-all flex items-center gap-2 ${
-                projectTypeFilter === 'personal'
-                  ? 'bg-yellow-400 text-black shadow-lg'
-                  : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-yellow-50 dark:hover:bg-yellow-900/30 shadow-sm'
-              }`}
-            >
-              <Code className="w-4 h-4" />
-              {t('projects.academic')}
-            </button>
-            <button
-              onClick={() => handleFilterChange('company')}
-              className={`px-6 py-3 rounded-full text-sm font-medium transition-all flex items-center gap-2 ${
-                projectTypeFilter === 'company'
-                  ? 'bg-blue-500 text-white shadow-lg'
-                  : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 shadow-sm'
-              }`}
-            >
-              <Briefcase className="w-4 h-4" />
-              {t('projects.companyProjects')}
-            </button>
-            <button
-              onClick={() => handleFilterChange('ml')}
-              className={`px-6 py-3 rounded-full text-sm font-medium transition-all flex items-center gap-2 ${
-                projectTypeFilter === 'ml'
-                  ? 'bg-purple-500 text-white shadow-lg'
-                  : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-purple-50 dark:hover:bg-purple-900/30 shadow-sm'
-              }`}
-            >
-              <Brain className="w-4 h-4" />
-              {t('projects.machineLearning')}
-            </button>
-            <button
-              onClick={() => handleFilterChange('mv')}
-              className={`px-6 py-3 rounded-full text-sm font-medium transition-all flex items-center gap-2 ${
-                projectTypeFilter === 'mv'
-                  ? 'bg-teal-500 text-white shadow-lg'
-                  : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-teal-50 dark:hover:bg-teal-900/30 shadow-sm'
-              }`}
-            >
-              <Eye className="w-4 h-4" />
-              {t('projects.machineVision')}
-            </button>
-            <button
-              onClick={() => handleFilterChange('genai')}
-              className={`px-6 py-3 rounded-full text-sm font-medium transition-all flex items-center gap-2 ${
-                projectTypeFilter === 'genai'
-                  ? 'bg-red-500 text-white shadow-lg'
-                  : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-900/30 shadow-sm'
-              }`}
-            >
-              <Bot className="w-4 h-4" />
-              {t('projects.genaiAgents')}
-            </button>
-          </div>
-        </div>
-
-        {/* Projects List */}
-        <div className="max-w-4xl">
-          {filteredProjects.length === 0 ? (
-            <div className="text-center py-20">
-              <p className="text-gray-500 dark:text-gray-400 text-lg">{t('projects.noProjects')}</p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {filteredProjects.map((project, index) => (
-                <motion.div
-                  key={project.slug}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
+      <section className="site-container">
+        {filteredProjects.length === 0 ? (
+          <p className="py-20 text-center text-muted">{t('projects.noProjects')}</p>
+        ) : (
+          <ul className="border-t border-line">
+            {filteredProjects.map((project) => (
+              <li key={project.slug} className="border-b border-line">
+                <Link
+                  href={`/projects/${project.slug}${projectTypeFilter !== 'all' ? `?from=${projectTypeFilter}` : ''}`}
+                  className="group grid grid-cols-[6rem_1fr] items-center gap-5 py-6 sm:grid-cols-[10rem_1fr_auto] sm:gap-8"
                 >
-                  <Link 
-                    href={`/projects/${project.slug}${projectTypeFilter !== 'all' ? `?from=${projectTypeFilter}` : ''}`} 
-                    className="block group"
-                  >
-                    <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 md:p-8 shadow-sm hover:shadow-lg dark:shadow-gray-900/30 border border-gray-100 dark:border-gray-700 hover:border-gray-200 dark:hover:border-gray-600 transition-all duration-300">
-                      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-3 mb-3">
-                            <div className={`p-2 rounded-lg ${getCategoryBadgeColor(project.projectType)}`}>
-                              {getProjectIcon(project.projectType)}
-                            </div>
-                            <span className={`px-3 py-1 ${getCategoryBadgeColor(project.projectType)} rounded-full text-xs font-semibold`}>
-                              {t(project.categoryKey)}
-                            </span>
-                            {project.company && (
-                              <span className="text-sm text-gray-500 dark:text-gray-400">
-                                • {project.companyKey ? t(project.companyKey) : project.company}
-                              </span>
-                            )}
-                          </div>
-                          <h3 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors mb-1">
-                            {t(project.titleKey)}
-                          </h3>
-                          <p className="text-gray-600 dark:text-gray-400 text-sm md:text-base mb-2">
-                            {t(project.shortDescKey)}
-                          </p>
-                          <p className="text-gray-400 dark:text-gray-500 text-xs md:text-sm">
-                            {t('projects.clickToView')}
-                          </p>
-                        </div>
-                        <div className="flex items-center justify-end">
-                          <div className="p-4 rounded-full bg-gray-100 dark:bg-gray-700 group-hover:bg-blue-100 dark:group-hover:bg-blue-900 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-all">
-                            <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                </motion.div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Get in touch */}
-      <div className="relative z-10 container mx-auto px-4 pb-24 mt-12">
-        <div className="flex flex-wrap justify-center items-center gap-4">
-          <span className="font-medium text-gray-800 dark:text-gray-300">{t('common.getInTouch')}</span>
-          <Link 
-            href="https://github.com/alikhreis7" 
-            target="_blank"
-            className="p-3 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-          >
-            <Github className="w-6 h-6 text-gray-700 dark:text-white" />
-          </Link>
-          <Link 
-            href="https://www.linkedin.com/in/alikhreis/" 
-            target="_blank"
-            className="p-3 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-          >
-            <Linkedin className="w-6 h-6 text-gray-700 dark:text-white" />
-          </Link>
-          <Link 
-            href="mailto:alikhreis12@gmail.com"
-            className="p-3 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-          >
-            <Mail className="w-6 h-6 text-gray-700 dark:text-white" />
-          </Link>
-          <Link 
-            href="/Ali-K-Resume.pdf"
-            target="_blank"
-            download
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white font-medium transition-all hover:scale-105"
-          >
-            <Download className="w-5 h-5" />
-            {t('common.downloadResume')}
-          </Link>
-          <Link 
-            href="/Ali-K-Resume.pdf" 
-            target="_blank" 
-            download
-            className="p-3 rounded-full hover:bg-gray-100 transition-colors"
-            aria-label="Download Resume"
-          >
-            <Download className="w-6 h-6" />
-          </Link>
-        </div>
-      </div>
-
-      <Navigation currentPath="/projects" />
-    </div>
+                  <div className="overflow-hidden rounded-lg bg-tint">
+                    <Image
+                      src={project.image}
+                      alt=""
+                      width={320}
+                      height={220}
+                      className="aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm text-muted">
+                      {t(project.categoryKey)}
+                      {project.company && (
+                        <span className="text-muted/80">, {project.companyKey ? t(project.companyKey) : project.company}</span>
+                      )}
+                    </p>
+                    <h2 className="mt-1 text-lg font-semibold leading-snug tracking-tight group-hover:text-accent sm:text-xl">
+                      {t(project.titleKey)}
+                    </h2>
+                    <p className="mt-1 line-clamp-2 text-[0.9375rem] text-muted">{t(project.shortDescKey)}</p>
+                  </div>
+                  <ArrowUpRight className="hidden h-5 w-5 text-muted transition-colors group-hover:text-accent sm:block" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </PageShell>
   )
 }

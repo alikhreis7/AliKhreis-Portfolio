@@ -9,12 +9,39 @@ export type Project = {
   additionalImages?: string[];
   githubUrl?: string;
   websiteUrl?: string;
+  links?: { labelKey: string; url: string }[];
   featuresKeys: string[];
   technologies: string[];
   longDescriptionKey: string;
 }
 
+import { AEGIS_LINKS } from '../lib/aegis'
+
 export const projectsData: Record<string, Project> = {
+  aegis: {
+    titleKey: "projectData.aegis.title",
+    categoryKey: "projectData.aegis.category",
+    descriptionKey: "projectData.aegis.description",
+    releaseDate: "Summer 2026",
+    location: "Ottawa, ON",
+    clientKey: "projectData.aegis.client",
+    image: "/aegis-cover.jpg",
+    links: [
+      { labelKey: "aegis.makerRepo", url: AEGIS_LINKS.makerRepo },
+      { labelKey: "aegis.video", url: AEGIS_LINKS.video },
+      { labelKey: "aegis.linkedin", url: AEGIS_LINKS.linkedinPost },
+    ].filter((l) => l.url),
+    featuresKeys: [
+      "projectData.aegis.feature1",
+      "projectData.aegis.feature2",
+      "projectData.aegis.feature3",
+      "projectData.aegis.feature4",
+      "projectData.aegis.feature5",
+      "projectData.aegis.feature6"
+    ],
+    technologies: ["FastAPI", "PostgreSQL (row-level security)", "OPA / Rego", "Keycloak OIDC", "pgvector", "React", "MCP gateway"],
+    longDescriptionKey: "projectData.aegis.longDesc"
+  },
   syllabussync: {
     titleKey: "projectData.syllabussync.title",
     categoryKey: "projectData.syllabussync.category",

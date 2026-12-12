@@ -1,15 +1,9 @@
-import { Poppins } from 'next/font/google'
+import '@fontsource-variable/schibsted-grotesk'
 import './globals.css'
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { Analytics } from "@vercel/analytics/react"
 import { ThemeProvider } from './components/ThemeProvider'
 import { LanguageProvider } from './components/LanguageProvider'
-
-const poppins = Poppins({ 
-  weight: ['400', '500', '600', '700'],
-  subsets: ['latin'],
-  display: 'swap',
-})
 
 export default function RootLayout({
   children,
@@ -20,6 +14,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <title>Ali Khreis - BASc, MEng (Applied AI/ML)</title>
+        <meta name="theme-color" content="#EEF1F4" />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -32,7 +27,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={poppins.className}>
+      <body>
         <ThemeProvider>
           <LanguageProvider>
             {children}
