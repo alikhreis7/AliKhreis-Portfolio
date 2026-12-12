@@ -1,10 +1,9 @@
 'use client'
 
-import Link from 'next/link'
-import { Github, Linkedin, Mail, MapPin, MessageCircle, Download } from 'lucide-react'
+import { Github, Linkedin, Mail, MapPin, FileText } from 'lucide-react'
 import { useState } from 'react'
 import emailjs from '@emailjs/browser'
-import { Navigation } from '../components/Navigation'
+import { PageShell, PageHeader } from '../components/PageShell'
 import { useLanguage } from '../components/LanguageProvider'
 
 export default function Contact() {
@@ -81,147 +80,109 @@ export default function Contact() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-white dark:bg-gray-900 transition-colors duration-300">
-      {/* Header */}
-      <div className="container mx-auto px-4 py-8 flex justify-between items-center">
-        <Link href="/" className="flex items-center gap-2 text-black dark:text-white hover:text-gray-600 dark:hover:text-gray-300">
-          <span>{t('contact.backToHome')}</span>
-        </Link>
-        <div className="flex items-center gap-2">
-          <div className="flex text-yellow-400">
-            <MessageCircle className="w-6 h-6" />
-            <MessageCircle className="w-6 h-6 -ml-2" />
+    <PageShell currentPath="/contact" compactFooter>
+      <PageHeader title={t('contact.title')} subtitle={t('contact.subtitle')} />
+
+      <section className="site-container grid gap-14 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+        {/* Direct details */}
+        <div>
+          <ul className="space-y-5">
+            <li className="flex items-start gap-3">
+              <Mail className="mt-1 h-4 w-4 text-muted" />
+              <div>
+                <p className="text-sm text-muted">{t('contact.email')}</p>
+                <a href="mailto:alikhreis12@gmail.com" className="text-link">alikhreis12@gmail.com</a>
+              </div>
+            </li>
+            <li className="flex items-start gap-3">
+              <MapPin className="mt-1 h-4 w-4 text-muted" />
+              <div>
+                <p className="text-sm text-muted">{t('projectDetail.location')}</p>
+                <p className="font-medium">{t('contact.location')}</p>
+              </div>
+            </li>
+          </ul>
+
+          <div className="mt-10 border-t border-line pt-8">
+            <p className="text-sm text-muted">{t('ui.elsewhere')}</p>
+            <ul className="mt-3 space-y-2.5">
+              <li>
+                <a href="https://www.linkedin.com/in/alikhreis/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 hover:text-accent">
+                  <Linkedin className="h-4 w-4 text-muted" /> LinkedIn
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/alikhreis7" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 hover:text-accent">
+                  <Github className="h-4 w-4 text-muted" /> GitHub
+                </a>
+              </li>
+              <li>
+                <a href="/Ali-K-Resume.pdf" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 hover:text-accent">
+                  <FileText className="h-4 w-4 text-muted" /> {t('common.downloadResume')}
+                </a>
+              </li>
+            </ul>
           </div>
-          <span className="font-medium dark:text-white">{t('contact.title')}</span>
         </div>
-      </div>
 
-      {/* Contact Form */}
-      <div className="container mx-auto px-4 py-8 max-w-2xl">
-        <form className="space-y-6" onSubmit={handleSubmit}>
-          <div>
-            <label htmlFor="name" className="block text-sm font-medium mb-2 dark:text-gray-300">
-              {t('contact.name')}
-            </label>
-            <input
-              type="text"
-              id="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-yellow-200 dark:focus:ring-yellow-500/50"
-            />
+        {/* Form */}
+        <form className="panel space-y-5 p-6 md:p-8" onSubmit={handleSubmit} noValidate>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="name" className="mb-2 block text-sm font-medium">{t('contact.name')}</label>
+              <input
+                type="text"
+                id="name"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="field"
+              />
+            </div>
+            <div>
+              <label htmlFor="email" className="mb-2 block text-sm font-medium">{t('contact.email')}</label>
+              <input
+                type="email"
+                id="email"
+                autoComplete="email"
+                value={email}
+                aria-invalid={!!emailError}
+                aria-describedby={emailError ? 'email-error' : undefined}
+                onChange={(e) => {
+                  setEmail(e.target.value)
+                  if (emailError) validateEmail(e.target.value)
+                }}
+                onBlur={(e) => validateEmail(e.target.value)}
+                className={`field ${emailError ? '!shadow-[inset_0_0_0_1.5px_#b4483c]' : ''}`}
+              />
+              {emailError && (
+                <p id="email-error" className="mt-2 text-sm text-[#b4483c] dark:text-[#e59a8f]">{emailError}</p>
+              )}
+            </div>
           </div>
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium mb-2 dark:text-gray-300">
-              {t('contact.email')}
-            </label>
-            <input
-              type="email"
-              id="email"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value)
-                if (emailError) validateEmail(e.target.value)
-              }}
-              onBlur={(e) => validateEmail(e.target.value)}
-              className={`w-full px-4 py-3 rounded-xl border ${
-                emailError ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'
-              } bg-white dark:bg-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-yellow-200 dark:focus:ring-yellow-500/50`}
-            />
-            {emailError && (
-              <p className="mt-2 text-sm text-red-600 dark:text-red-400">
-                {emailError}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="message" className="block text-sm font-medium mb-2 dark:text-gray-300">
-              {t('contact.message')}
-            </label>
+            <label htmlFor="message" className="mb-2 block text-sm font-medium">{t('contact.message')}</label>
             <textarea
               id="message"
-              rows={6}
+              rows={7}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-yellow-200 dark:focus:ring-yellow-500/50 resize-none"
+              className="field resize-y"
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className={`bg-black dark:bg-white text-white dark:text-black px-6 py-3 rounded-full transition-colors ${
-              isSubmitting ? 'opacity-50 cursor-not-allowed' : 'hover:bg-black/90 dark:hover:bg-gray-200'
-            }`}
-          >
-            {isSubmitting ? t('contact.sending') : t('contact.send')}
-          </button>
-
-          {submitSuccess && (
-            <div className="mt-4 p-4 bg-green-100 text-green-700 rounded-xl">
-              {t('contact.thankYou')}
+          <div className="flex flex-wrap items-center gap-4 pt-1">
+            <button type="submit" disabled={isSubmitting} className="btn-primary disabled:cursor-not-allowed disabled:opacity-60">
+              {isSubmitting ? t('contact.sending') : t('contact.send')}
+            </button>
+            <div aria-live="polite" className="text-sm">
+              {submitSuccess && <p className="text-[#3f7a5a] dark:text-[#8fc4a5]">{t('contact.thankYou')}</p>}
+              {submitError && <p className="text-[#b4483c] dark:text-[#e59a8f]">{submitError}</p>}
             </div>
-          )}
-
-          {submitError && (
-            <div className="mt-4 p-4 bg-red-100 text-red-700 rounded-xl">
-              {submitError}
-            </div>
-          )}
+          </div>
         </form>
-
-        {/* Contact Info */}
-        <div className="mt-16 grid grid-cols-1 md:grid-cols-2 gap-8 max-w-2xl mx-auto">
-          <div className="flex items-center gap-3 dark:text-gray-300">
-            <Mail className="w-5 h-5" />
-            <span>alikhreis12@gmail.com</span>
-          </div>
-          <div className="flex items-center gap-3 dark:text-gray-300">
-            <MapPin className="w-5 h-5" />
-            <span>{t('contact.location')}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Get in touch */}
-      <div className="relative z-10 container mx-auto px-4 pb-24">
-        <div className="flex flex-wrap justify-center items-center gap-4">
-          <span className="font-medium text-gray-800 dark:text-gray-300">{t('common.getInTouch')}</span>
-          <Link 
-            href="https://github.com/alikhreis7" 
-            target="_blank"
-            className="p-3 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-          >
-            <Github className="w-6 h-6 text-gray-700 dark:text-white" />
-          </Link>
-          <Link 
-            href="https://www.linkedin.com/in/alikhreis/" 
-            target="_blank"
-            className="p-3 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-          >
-            <Linkedin className="w-6 h-6 text-gray-700 dark:text-white" />
-          </Link>
-          <Link 
-            href="mailto:alikhreis12@gmail.com"
-            className="p-3 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-          >
-            <Mail className="w-6 h-6 text-gray-700 dark:text-white" />
-          </Link>
-          <Link 
-            href="/Ali-K-Resume.pdf"
-            target="_blank"
-            download
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white font-medium transition-all hover:scale-105"
-          >
-            <Download className="w-5 h-5" />
-            {t('common.downloadResume')}
-          </Link>
-        </div>
-      </div>
-
-      <Navigation currentPath="/contact" />
-    </div>
+      </section>
+    </PageShell>
   )
-} 
+}
